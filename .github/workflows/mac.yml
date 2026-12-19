@@ -1,0 +1,63 @@
+# Сборка для macOS (M1–M4 и Intel) и загрузка в уже существующий релиз.
+# Запускается автоматически после «Release» или вручную: Actions → «Mac» → Run workflow.
+name: Mac
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Версия релиза (например 1.0.1)'
+        required: true
+      runner:
+        description: 'Машина GitHub'
+        required: false
+        default: 'macos-15-intel'
+        type: choice
+        options: [macos-15-intel, macos-latest]
+
+permissions:
+  contents: write
+
+env:
+  VERSION: ${{ github.event.inputs.version }}
+
+jobs:
+  mac:
+    runs-on: ${{ github.event.inputs.runner || 'macos-15-intel' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tor Expert Bundle (официальный, с проверкой SHA-256)
+        run: node scripts/fetch-tor.js mac-arm64 mac-x64
+      - name: Xray-core (официальный релиз, с проверкой SHA-256)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/fetch-xray.js mac-arm64 mac-x64
+      - name: Сборка
+        shell: bash
+        env:
+          MAC_CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          MAC_CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          npm version "$VERSION" --no-git-tag-version --allow-same-version
+          EXTRA=()
+          if [ -n "$MAC_CSC_LINK" ]; then
+            export CSC_LINK="$MAC_CSC_LINK" CSC_KEY_PASSWORD="$MAC_CSC_KEY_PASSWORD"
+            EXTRA+=(-c.extraMetadata.faceta.macAutoUpdate=true)
+          else
+            export CSC_IDENTITY_AUTO_DISCOVERY=false
+            EXTRA+=(-c.mac.identity=- -c.mac.hardenedRuntime=false)
+          fi
+          npx electron-builder --mac --publish never "${EXTRA[@]}"
+      - name: Загрузка в релиз
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "v$VERSION" dist/*.dmg dist/*-mac-*.zip dist/latest-mac.yml --clobber

@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 env:
   VERSION: ${{ github.event.inputs.version }}
@@ -37,9 +38,6 @@ jobs:
           - os: windows-latest
             args: --win
             tor: win-x64
-          - os: macos-latest
-            args: --mac
-            tor: mac-arm64 mac-x64
           - os: ubuntu-latest
             args: --linux
             tor: linux-x64
@@ -97,4 +95,7 @@ jobs:
       - name: Опубликовать релиз
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release edit "v$VERSION" --draft=false --latest
+        run: |
+          gh release edit "v$VERSION" --draft=false --latest
+          # Mac собирается отдельно (машины macOS у GitHub бывают перегружены) и сам добавит файлы в этот релиз
+          gh workflow run mac.yml -f version="$VERSION"
