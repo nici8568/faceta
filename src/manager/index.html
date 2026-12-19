@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
+<title>Faceta — профили</title>
+<link rel="stylesheet" href="manager.css">
+</head>
+<body>
+  <aside id="side">
+    <div class="brand"><img src="../icon.png" alt=""> Faceta</div>
+    <div class="row">
+      <select id="newOs" title="ОС для нового профиля">
+        <option value="windows">Windows</option><option value="macos">macOS</option><option value="linux">Linux</option>
+      </select>
+      <button id="btnNew" class="primary">+ Профиль</button>
+    </div>
+    <input id="search" placeholder="Поиск профиля">
+    <div id="list"></div>
+    <div id="update" hidden></div>
+    <div class="row foot">
+      <button id="btnImport">Импорт</button>
+      <label class="au" title="Раз в 6 часов проверять новую версию на GitHub"><input type="checkbox" id="autoUpdate"> Обновления</label>
+    </div>
+    <div id="ver"></div>
+  </aside>
+  <section id="main">
+    <div id="empty">Создай первый профиль кнопкой «+ Профиль».</div>
+    <div id="editor" hidden>
+      <header>
+        <h1 id="title"></h1>
+        <div class="actions">
+          <button id="btnRandom" title="Случайное, но правдоподобное железо под выбранную ОС">🎲 Случайное железо</button>
+          <button id="btnDup">Дублировать</button>
+          <button id="btnExport">Экспорт</button>
+          <button id="btnDelete" class="danger">Удалить</button>
+          <button id="btnLaunch" class="primary big">▶ Запустить</button>
+        </div>
+      </header>
+      <div id="warnings"></div>
+      <div class="body">
+        <nav id="sections"></nav>
+        <div id="form"></div>
+      </div>
+      <div id="saved">Сохранено</div>
+    </div>
+  </section>
+  <script src="../shared/schema.js"></script>
+  <script src="../shared/presets.js"></script>
+  <script src="../shared/derive.js"></script>
+  <script src="manager.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+# Выпуск новой версии: вкладка Actions → «Release» → Run workflow → ввести версию (например 1.0.1).
+# Сборки для Windows, macOS и Linux делаются на машинах GitHub и выкладываются в релиз.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Версия (например 1.0.1)'
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  VERSION: ${{ github.event.inputs.version }}
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Черновик релиза
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then echo "Версия должна быть вида 1.2.3"; exit 1; fi
+          gh release view "v$VERSION" >/dev/null 2>&1 && { echo "Релиз v$VERSION уже существует"; exit 1; }
+          gh release create "v$VERSION" --draft --target "$GITHUB_SHA" --title "Faceta $VERSION" --generate-notes
+
+  build:
+    needs: draft
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: --win
+            tor: win-x64
+          - os: macos-latest
+            args: --mac
+            tor: mac-arm64 mac-x64
+          - os: ubuntu-latest
+            args: --linux
+            tor: linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tor Expert Bundle (официальный, с проверкой SHA-256)
+        run: node scripts/fetch-tor.js ${{ matrix.tor }}
+      - name: Xray-core (официальный релиз, с проверкой SHA-256)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/fetch-xray.js ${{ matrix.tor }}
+      - name: Сборка и загрузка в релиз
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Необязательно. Подпись macOS (Apple Developer Program):
+          MAC_CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          MAC_CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          # Необязательно. Подпись Windows (сертификат .pfx в base64):
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+        run: |
+          npm version "$VERSION" --no-git-tag-version --allow-same-version
+          EXTRA=()
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            if [ -n "$MAC_CSC_LINK" ]; then
+              # настоящая подпись + нотаризация: приложение открывается без предупреждений и само обновляется
+              export CSC_LINK="$MAC_CSC_LINK" CSC_KEY_PASSWORD="$MAC_CSC_KEY_PASSWORD"
+              EXTRA+=(-c.extraMetadata.faceta.macAutoUpdate=true)
+            else
+              # без сертификата: ad-hoc подпись (вместо «повреждено» macOS предложит «Открыть всё равно»)
+              export CSC_IDENTITY_AUTO_DISCOVERY=false
+              EXTRA+=(-c.mac.identity=- -c.mac.hardenedRuntime=false)
+            fi
+          fi
+          if [ "$RUNNER_OS" = "Windows" ] && [ -z "$WIN_CSC_LINK" ]; then
+            unset WIN_CSC_LINK WIN_CSC_KEY_PASSWORD
+          fi
+          npx electron-builder ${{ matrix.args }} --publish always "${EXTRA[@]}"
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Опубликовать релиз
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit "v$VERSION" --draft=false --latest

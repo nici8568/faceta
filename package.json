@@ -1,0 +1,115 @@
+{
+  "name": "faceta",
+  "version": "1.0.0",
+  "description": "Faceta — браузер с профилями: прокси, гео и отпечаток устройства для каждого профиля",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never",
+    "fetch-tor": "node scripts/fetch-tor.js",
+    "fetch-xray": "node scripts/fetch-xray.js"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "Faceta",
+  "build": {
+    "appId": "app.faceta.browser",
+    "productName": "Faceta",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Faceta-Setup.${ext}",
+      "signAndEditExecutable": true
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Faceta",
+      "artifactName": "Faceta-Setup.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "artifactName": "Faceta-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Network",
+      "artifactName": "Faceta-linux-x86_64.${ext}",
+      "executableName": "faceta"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "releaseType": "draft"
+      }
+    ],
+    "dmg": {
+      "artifactName": "Faceta-mac-${arch}.${ext}"
+    },
+    "extraResources": [
+      {
+        "from": "vendor/tor/${os}-${arch}",
+        "to": "tor",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "vendor/xray/${os}-${arch}",
+        "to": "xray",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ]
+  },
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.20.3",
+    "electron-updater": "^6.8.11"
+  },
+  "productName": "Faceta",
+  "faceta": {
+    "macAutoUpdate": false
+  }
+}

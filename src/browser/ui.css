@@ -1,0 +1,48 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #15171c; color: #e6e8ee;
+  font: 13px/1.2 "Segoe UI", system-ui, -apple-system, sans-serif; user-select: none; }
+#tabbar { height: 36px; display: flex; align-items: flex-end; padding: 0 6px; background: #0f1115; -webkit-app-region: drag; }
+#tabs { display: flex; gap: 2px; overflow: hidden; flex: 0 1 auto; min-width: 0; }
+.tab { -webkit-app-region: no-drag; display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px 0 10px;
+  width: 200px; min-width: 60px; flex: 0 1 200px; background: #1b1e25; border-radius: 8px 8px 0 0; color: #a9afbd; cursor: default; }
+.tab.active { background: #15171c; color: #fff; }
+.tab:hover:not(.active) { background: #22262f; }
+.tab img, .tab .dot { width: 16px; height: 16px; flex: none; }
+.tab .dot { border-radius: 50%; background: #3a3f4b; }
+.tab .dot.loading { border: 2px solid #5b8cff; border-top-color: transparent; background: none; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.tab .title { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tab .x { border: 0; background: none; color: inherit; width: 18px; height: 18px; border-radius: 4px; font-size: 14px; line-height: 1; padding: 0; }
+.tab .x:hover { background: #3a3f4b; }
+#newtab { -webkit-app-region: no-drag; margin: 0 0 4px 6px; width: 26px; height: 26px; border: 0; border-radius: 6px; background: none; color: #a9afbd; font-size: 18px; }
+#newtab:hover { background: #22262f; }
+#toolbar { height: 42px; display: flex; align-items: center; gap: 4px; padding: 0 8px; border-bottom: 1px solid #23262e; }
+#toolbar > button { width: 30px; height: 30px; border: 0; border-radius: 6px; background: none; color: #d0d4de; font-size: 16px; }
+#toolbar > button:hover:not(:disabled) { background: #262a33; }
+#toolbar > button:disabled { opacity: .35; }
+#addrform { flex: 1; margin: 0 4px; }
+#addr { width: 100%; height: 30px; border-radius: 15px; border: 1px solid #2c303a; background: #0f1115; color: #fff; padding: 0 14px; font-size: 13px; outline: none; }
+#addr:focus { border-color: #5b8cff; }
+#badge { display: flex; flex-direction: column; align-items: flex-end; max-width: 260px; font-size: 11px; line-height: 1.3; color: #a9afbd; }
+#pname { color: #fff; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+#pip.bad { color: #ff7a7a; }
+#pip.good { color: #7ddc9a; }
+#toolbar > #shield { width: auto; display: flex; align-items: center; gap: 4px; height: 30px; padding: 0 9px; border: 1px solid #2c303a; border-radius: 15px; background: #1a2a20; color: #9fe0b0; font-size: 14px; margin-right: 6px; }
+#toolbar > #shield:hover { filter: brightness(1.2); }
+#toolbar > #shield.off { background: #1b1e25; color: #6c7383; text-decoration: line-through; }
+#toolbar > #shield.site { background: #2d2416; color: #f1d39a; }
+#bcount { font-size: 11px; font-weight: 600; min-width: 0; }
+#toolbar > #onion { width: auto; padding: 0 9px; border: 1px solid #2c303a; border-radius: 15px; background: #241a33; font-size: 15px; margin-right: 4px; }
+#toolbar > #onion[hidden] { display: none; }
+#toolbar > #onion.busy { opacity: .5; }
+#net { position: absolute; left: 0; right: 0; top: 78px; bottom: 0; display: flex; align-items: center; justify-content: center; background: #15171c; }
+#net.hidden { display: none; }
+#net .box { width: 420px; max-width: 90%; text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+#net .logo { font-size: 44px; }
+#netTitle { font-size: 17px; font-weight: 600; }
+#net .bar { width: 100%; height: 6px; background: #252933; border-radius: 3px; overflow: hidden; }
+#netBar { height: 100%; width: 0; background: linear-gradient(90deg, #5b7cff, #7a5cff); transition: width .4s; }
+#netText { color: #a9afbd; font-size: 13px; min-height: 18px; white-space: pre-wrap; user-select: text; }
+#net.error #netTitle { color: #ff8f8f; }
+#net.error .bar { display: none; }
+#netRetry { border: 0; border-radius: 7px; background: #3d6af2; color: #fff; padding: 7px 18px; font: inherit; cursor: pointer; }

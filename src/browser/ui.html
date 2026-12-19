@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src * data:; style-src 'self'; script-src 'self'">
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+  <div id="tabbar">
+    <div id="tabs"></div>
+    <button id="newtab" title="Новая вкладка (Ctrl+T)">+</button>
+  </div>
+  <div id="toolbar">
+    <button id="back" title="Назад (Alt+←)">&#8592;</button>
+    <button id="fwd" title="Вперёд (Alt+→)">&#8594;</button>
+    <button id="reload" title="Обновить (F5)">&#8635;</button>
+    <button id="home" title="Домой">&#8962;</button>
+    <form id="addrform"><input id="addr" spellcheck="false" autocomplete="off" placeholder="Адрес или поисковый запрос"></form>
+    <button id="onion" title="Новая цепочка Tor: новый IP" hidden>&#129477;</button>
+    <button id="shield" title="">&#128737;<span id="bcount"></span></button>
+    <div id="badge" title="Профиль и внешний IP"><span id="pname"></span><span id="pip">IP: проверка…</span></div>
+  </div>
+  <div id="net">
+    <div class="box">
+      <div class="logo">&#129477;</div>
+      <div id="netTitle">Подключение…</div>
+      <div class="bar"><div id="netBar"></div></div>
+      <div id="netText"></div>
+      <button id="netRetry" hidden>Повторить</button>
+    </div>
+  </div>
+  <script src="ui.js"></script>
+</body>
+</html>

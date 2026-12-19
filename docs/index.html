@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faceta — браузер с профилями</title>
+<meta name="description" content="Faceta — бесплатный браузер с изолированными профилями: свой прокси, страна, язык и отпечаток устройства для каждого профиля. Без рекламы и телеметрии.">
+<link rel="icon" href="favicon.png">
+<style>
+  :root { --bg: #0d0f14; --card: #151922; --line: #232837; --text: #e8eaf0; --muted: #949bad; --accent: #5b7cff; --accent2: #7a5cff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; text-decoration: none; }
+  .logo img { width: 34px; height: 34px; }
+  header nav a { color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 15px; }
+  header nav a:hover { color: var(--text); }
+  .hero { text-align: center; padding: 70px 0 50px; }
+  .hero img { width: 120px; height: 120px; filter: drop-shadow(0 20px 50px rgba(91,124,255,.35)); }
+  h1 { font-size: clamp(34px, 5vw, 54px); line-height: 1.1; margin: 22px 0 16px; letter-spacing: -.5px; }
+  h1 span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { color: var(--muted); font-size: 19px; max-width: 640px; margin: 0 auto 34px; }
+  .dl { display: inline-flex; flex-direction: column; align-items: center; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 30px; border-radius: 12px; background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: #fff; text-decoration: none; font-weight: 600; font-size: 17px; box-shadow: 0 10px 30px rgba(91,124,255,.3); }
+  .btn:hover { filter: brightness(1.1); }
+  .ver { color: var(--muted); font-size: 13px; }
+  .others { margin-top: 6px; font-size: 14px; color: var(--muted); }
+  .others a { margin: 0 6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; padding: 40px 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .ico { font-size: 24px; margin-bottom: 10px; }
+  h2 { font-size: 28px; margin: 40px 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .plat { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .plat .card a.b { display: block; margin-top: 12px; padding: 10px 14px; border-radius: 9px; background: #1f2535; text-decoration: none; text-align: center; font-weight: 600; font-size: 15px; }
+  .plat .card a.b:hover { background: #27304a; }
+  .note { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p, details ol { color: var(--muted); margin: 10px 0 0; }
+  code { background: #0b0d12; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: 13.5px; }
+  footer { border-top: 1px solid var(--line); margin-top: 60px; padding: 26px 0 40px; color: var(--muted); font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="#"><img src="icon.png" alt="">Faceta</a>
+    <nav><a href="#features">Возможности</a><a href="#download">Скачать</a><a href="#faq">Вопросы</a><a id="gh" href="#">GitHub</a></nav>
+  </header>
+
+  <section class="hero">
+    <img src="icon.png" alt="Faceta">
+    <h1>Много профилей. <span>Ни одной утечки.</span></h1>
+    <p class="lead">Faceta — бесплатный браузер для приватной работы в сети: встроенный Tor, kill switch, изолированные профили и полностью настраиваемый отпечаток устройства. Без рекламы и без телеметрии.</p>
+    <div class="dl">
+      <a class="btn" id="mainBtn" href="#download">Скачать Faceta</a>
+      <div class="ver" id="ver">Windows · macOS · Linux</div>
+      <div class="others">Другие системы: <a href="#download">все загрузки</a></div>
+    </div>
+  </section>
+
+  <section id="features" class="grid">
+    <div class="card"><div class="ico">🧅</div><h3>Встроенный Tor</h3><p>Подключение без настроек, выбор страны выхода, постоянный IP, отдельная цепочка для каждого сайта, мосты для стран, где Tor заблокирован.</p></div>
+    <div class="card"><div class="ico">⛔</div><h3>Kill switch</h3><p>Ни одного запроса мимо Tor или прокси, включая DNS. Пропало соединение — сайты не откроются, настоящий IP не утечёт.</p></div>
+    <div class="card"><div class="ico">♻️</div><h3>Одноразовая личность</h3><p>Каждый запуск — новое устройство, новый отпечаток и новый IP. После закрытия ничего не остаётся.</p></div>
+    <div class="card"><div class="ico">🗂</div><h3>Изолированные профили</h3><p>Каждый профиль — отдельный браузер со своими cookies, кэшем и хранилищем. Профили никак не связаны между собой.</p></div>
+    <div class="card"><div class="ico">🌍</div><h3>Свой VPN или прокси</h3><p>Ключи VLESS, VMess, Trojan, Shadowsocks/Outline, WireGuard и подписки — прямо в профиле. Плюс HTTP/HTTPS/SOCKS5. Часовой пояс и язык подстраиваются под страну.</p></div>
+    <div class="card"><div class="ico">🧬</div><h3>Отпечаток под контролем</h3><p>ОС, User-Agent, экран, видеокарта, процессор, Canvas, WebGL, аудио, шрифты — около 90 настроек.</p></div>
+    <div class="card"><div class="ico">🛡</div><h3>Блокировщик рекламы</h3><p>Встроенный, на списках EasyList и uBlock. Включается и выключается одним кликом, есть исключения для сайтов.</p></div>
+    <div class="card"><div class="ico">🔒</div><h3>Закрытые утечки</h3><p>WebRTC, локальный DNS, HTTP/3 и сторонние cookies под контролем. Настоящий IP не просачивается в обход защиты.</p></div>
+    <div class="card"><div class="ico">🚫</div><h3>Без рекламы и телеметрии</h3><p>Faceta ничего не отправляет разработчику. Связь с GitHub — только для проверки обновлений, её можно выключить.</p></div>
+  </section>
+
+  <section id="download">
+    <h2>Скачать</h2>
+    <p class="sub">Бесплатно. Последняя версия: <span id="ver2">—</span></p>
+    <div class="plat">
+      <div class="card"><h3>Windows 10 / 11</h3><p>Установщик, 64-бит</p>
+        <a class="b" data-file="Faceta-Setup.exe" href="#">Скачать .exe</a>
+        <p class="note">Если появится «Windows защитила ваш компьютер»: «Подробнее» → «Выполнить в любом случае».</p></div>
+      <div class="card"><h3>macOS (M1–M4)</h3><p>Apple Silicon</p>
+        <a class="b" data-file="Faceta-mac-arm64.dmg" href="#">Скачать .dmg</a>
+        <p class="note">Не знаете, какой у вас Mac? Меню Apple → «Об этом Mac»: «Apple M…» — эта версия, «Intel» — следующая.</p></div>
+      <div class="card"><h3>macOS (Intel)</h3><p>Mac на процессоре Intel</p>
+        <a class="b" data-file="Faceta-mac-x64.dmg" href="#">Скачать .dmg</a></div>
+      <div class="card"><h3>Linux</h3><p>AppImage, x86_64</p>
+        <a class="b" data-file="Faceta-linux-x86_64.AppImage" href="#">Скачать .AppImage</a>
+        <p class="note">Перед запуском: <code>chmod +x Faceta-linux-x86_64.AppImage</code></p></div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Вопросы</h2>
+    <details><summary>macOS пишет, что не может проверить разработчика</summary>
+      <ol>
+        <li>Перетащите Faceta из открывшегося .dmg в «Программы» и попробуйте открыть.</li>
+        <li>Откройте «Системные настройки» → «Конфиденциальность и безопасность».</li>
+        <li>Внизу будет строка про Faceta — нажмите «Открыть всё равно» и подтвердите.</li>
+      </ol>
+      <p>Это нужно сделать один раз.</p></details>
+    <details><summary>Нужен ли прокси или VPN?</summary>
+      <p>Нет. Tor встроен и включён по умолчанию. Свой прокси можно подключить, если сайту нужен «обычный» IP: многие сайты показывают капчу пользователям Tor.</p></details>
+    <details><summary>Tor не подключается</summary>
+      <p>В некоторых странах Tor заблокирован. В настройках профиля («Сеть и прокси» → «Tor: мосты») выберите Snowflake. Если не помогло — возьмите свежие мосты на bridges.torproject.org и выберите «Свои мосты».</p></details>
+    <details><summary>Обновляется ли Faceta?</summary>
+      <p>Да. На Windows и Linux новая версия скачивается сама и устанавливается по кнопке в менеджере профилей. Проверку обновлений можно выключить.</p></details>
+    <details><summary>Faceta собирает мои данные?</summary>
+      <p>Нет. Профили, пароли от прокси и история хранятся только на вашем компьютере. Пароли прокси шифруются средствами системы.</p></details>
+  </section>
+
+  <footer><span>© Faceta</span><span>Используйте в соответствии с законами вашей страны и правилами сайтов.</span></footer>
+</div>
+<script>
+  // Владелец и репозиторий берутся из адреса GitHub Pages: https://OWNER.github.io/REPO/
+  const CONFIG = { owner: '', repo: '' }; // можно указать вручную, если страница на своём домене
+  const host = location.hostname;
+  const owner = CONFIG.owner || (host.endsWith('.github.io') ? host.split('.')[0] : '');
+  const repo = CONFIG.repo || location.pathname.split('/').filter(Boolean)[0] || '';
+  const base = owner && repo ? `https://github.com/${owner}/${repo}` : '';
+  const fileUrl = (f) => (base ? `${base}/releases/latest/download/${f}` : '#');
+  document.getElementById('gh').href = base || '#';
+  document.querySelectorAll('a[data-file]').forEach((a) => { a.href = fileUrl(a.dataset.file); });
+
+  const ua = navigator.userAgent;
+  const plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  let os = /Win/i.test(plat + ua) ? 'win' : /Mac/i.test(plat + ua) ? 'mac' : /Linux/i.test(plat + ua) && !/Android/i.test(ua) ? 'linux' : '';
+  const main = document.getElementById('mainBtn');
+  const label = { win: ['Скачать для Windows', 'Faceta-Setup.exe'], mac: ['Скачать для macOS (M1–M4)', 'Faceta-mac-arm64.dmg'], linux: ['Скачать для Linux', 'Faceta-linux-x86_64.AppImage'] }[os];
+  if (label && base) { main.textContent = label[0]; main.href = fileUrl(label[1]); }
+
+  if (owner && repo) {
+    fetch(`https://api.github.com/repos/${owner}/${repo}/releases/latest`).then((r) => r.json()).then((j) => {
+      if (!j.tag_name) return;
+      const v = j.tag_name.replace(/^v/, '');
+      document.getElementById('ver').textContent = `Версия ${v} · Windows · macOS · Linux`;
+      document.getElementById('ver2').textContent = v;
+    }).catch(() => {});
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Новая вкладка</title>
+<style>
+  body { margin: 0; background: #15171c; color: #e6e8ee; font: 14px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } p.sub { color: #8f96a6; margin: 0 0 24px; }
+  form { display: flex; margin-bottom: 28px; }
+  input { flex: 1; height: 44px; border-radius: 22px; border: 1px solid #2c303a; background: #0f1115; color: #fff; padding: 0 18px; font-size: 15px; outline: none; }
+  input:focus { border-color: #5b8cff; }
+  h2 { font-size: 15px; margin: 24px 0 10px; color: #c9cede; }
+  .links { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .links a { display: block; padding: 10px 12px; background: #1b1e25; border-radius: 8px; color: #e6e8ee; text-decoration: none; }
+  .links a:hover { background: #242833; } .links small { display: block; color: #8f96a6; }
+  table { width: 100%; border-collapse: collapse; background: #1b1e25; border-radius: 8px; overflow: hidden; }
+  td { padding: 7px 12px; border-bottom: 1px solid #23262e; vertical-align: top; word-break: break-all; }
+  td:first-child { color: #8f96a6; width: 220px; word-break: normal; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Faceta</h1>
+  <p class="sub">Ниже значения, которые видит любой сайт в этом профиле.</p>
+  <form id="f"><input id="q" placeholder="Адрес или запрос" autofocus></form>
+
+  <h2>Проверить анонимность</h2>
+  <div class="links">
+    <a href="https://browserleaks.com/ip">BrowserLeaks: IP<small>IP, DNS, геолокация</small></a>
+    <a href="https://browserleaks.com/webrtc">BrowserLeaks: WebRTC<small>утечка реального IP</small></a>
+    <a href="https://browserleaks.com/canvas">BrowserLeaks: Canvas<small>отпечаток Canvas</small></a>
+    <a href="https://browserleaks.com/webgl">BrowserLeaks: WebGL<small>видеокарта</small></a>
+    <a href="https://browserleaks.com/fonts">BrowserLeaks: Fonts<small>шрифты</small></a>
+    <a href="https://abrahamjuliot.github.io/creepjs/">CreepJS<small>поиск подмен и «лжи»</small></a>
+    <a href="https://pixelscan.net/">Pixelscan<small>согласованность профиля</small></a>
+    <a href="https://whoer.net/">Whoer<small>общая оценка</small></a>
+    <a href="https://coveryourtracks.eff.org/">Cover Your Tracks (EFF)<small>уникальность отпечатка</small></a>
+    <a href="https://dnsleaktest.com/">DNS Leak Test<small>утечка DNS</small></a>
+  </div>
+
+  <h2>Как тебя видит сайт</h2>
+  <table id="t"></table>
+</main>
+<script>
+  document.getElementById('f').onsubmit = (e) => {
+    e.preventDefault();
+    const s = document.getElementById('q').value.trim();
+    if (!s) return;
+    location.href = /^[^\s]+\.[^\s]{2,}$/.test(s) && !/^https?:/.test(s) ? 'https://' + s
+      : /^https?:/.test(s) ? s : 'https://duckduckgo.com/?q=' + encodeURIComponent(s);
+  };
+  const rows = [];
+  const add = (k, v) => rows.push([k, v]);
+  const t = document.getElementById('t');
+  function draw() { t.innerHTML = ''; for (const [k, v] of rows) { const tr = t.insertRow(); tr.insertCell().textContent = k; tr.insertCell().textContent = v; } }
+  function h(str) { let x = 0; for (let i = 0; i < str.length; i++) x = (x * 31 + str.charCodeAt(i)) | 0; return (x >>> 0).toString(16); }
+
+  add('User-Agent', navigator.userAgent);
+  add('Платформа', navigator.platform);
+  add('Языки', navigator.languages.join(', '));
+  add('Часовой пояс', Intl.DateTimeFormat().resolvedOptions().timeZone + ' (UTC' + (-new Date().getTimezoneOffset() / 60 >= 0 ? '+' : '') + (-new Date().getTimezoneOffset() / 60) + ')');
+  add('Локаль Intl', Intl.DateTimeFormat().resolvedOptions().locale);
+  add('Экран', `${screen.width}×${screen.height} (доступно ${screen.availWidth}×${screen.availHeight}), DPR ${devicePixelRatio}, ${screen.colorDepth} бит`);
+  add('CPU / память', `${navigator.hardwareConcurrency} ядер, ${navigator.deviceMemory} ГБ`);
+  try {
+    const gl = document.createElement('canvas').getContext('webgl');
+    const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+    add('WebGL', gl ? (ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) + ' / ' + gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'без debug_renderer_info') : 'отключён');
+  } catch (e) { add('WebGL', 'ошибка'); }
+  try {
+    const c = document.createElement('canvas'); c.width = 220; c.height = 30;
+    const x = c.getContext('2d'); x.textBaseline = 'top'; x.font = '16px Arial'; x.fillStyle = '#f60'; x.fillRect(0, 0, 100, 30);
+    x.fillStyle = '#069'; x.fillText('Faceta ✓ 😀', 2, 5);
+    add('Хэш Canvas', h(c.toDataURL()));
+  } catch (e) { add('Хэш Canvas', 'ошибка'); }
+  add('Плагины', navigator.plugins.length + ' шт.');
+  add('WebRTC', typeof RTCPeerConnection === 'function' ? 'включён (только через прокси, если так задано)' : 'отключён');
+  add('Do Not Track', String(navigator.doNotTrack));
+  if (navigator.userAgentData) {
+    navigator.userAgentData.getHighEntropyValues(['platformVersion', 'architecture', 'fullVersionList']).then((v) => {
+      add('Client Hints', v.brands.map((b) => b.brand + ' ' + b.version).join(', ') + ` · ${v.platform} ${v.platformVersion} · ${v.architecture}`);
+      draw();
+    });
+  }
+  draw();
+  fetch('https://api.ipify.org?format=json').then((r) => r.json()).then((j) => { add('Внешний IP', j.ip); draw(); })
+    .catch(() => { add('Внешний IP', 'не удалось получить'); draw(); });
+</script>
+</body>
+</html>
